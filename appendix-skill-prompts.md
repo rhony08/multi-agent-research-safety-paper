@@ -1,6 +1,25 @@
 # Appendix A: Reproducible Agent Skills and Prompts
 
-This appendix contains the agent skill prompts used in the multi-agent research pipeline, sanitized of any internal paths, environment-specific configuration, or sensitive data. These prompts can be adapted for any AI agent platform that supports sub-agent spawning.
+> **v2 Skill Available (Recommended):** The methodology below documents the **v1 baseline** built before modern harnesses supported stateful subagent steering and tiered model routing. For the evolved, production-ready **v2 skill**—featuring a **top-tier Orchestrator + lower-tier worker subagents**, **atomic claim ledgers**, **stateful `FOLLOW_UP`/steering**, **blind URL-grounded two-speed verification**, and **platform adapters** for Antigravity, Claude Code, OpenCode, Hermes Agent, DeepSeek Harness (`dsh`), and OpenClaw—see:
+> - [`skill/SKILL.md`](skill/SKILL.md) — Core v2 orchestrator skill
+> - [`skill/references/prompt-templates.md`](skill/references/prompt-templates.md) — Copy-ready worker, steering, source-checker, and red-team prompts
+> - [`skill/references/platform-adapters.md`](skill/references/platform-adapters.md) — Per-platform tool mappings and 3-worker agent configs
+
+### Key Evolution: v1 Baseline → v2 Skill
+
+| Dimension | v1 Baseline (Below) | v2 Skill (`skill/SKILL.md`) |
+|---|---|---|
+| **Model Routing** | Flat (same model across orchestrator & subagents) | Asymmetric (`tier:top` orchestrator + `tier:fast` workers/checkers + selective `tier:mid`/`top` red-teamer) |
+| **Worker Decomposition** | Role/persona prompts per round | Dynamic non-overlapping angles + explicit source partitions |
+| **Cross-Review Cost** | $O(N^2)$ all-to-all full prose review every round | $O(N)$ orchestrator Claim-Ledger audit + stateful `FOLLOW_UP`/steering on warm handles |
+| **Verification** | 2 reviewers reading all internal `round-*/*.md` files | Two-speed blind verification: parallel `tier:fast` URL-fetching checkers (5–10 claim batches) + 1 fresh `tier:mid`/`top` adversarial falsifier |
+| **Prompt Injection Defense** | Implicit | Explicit untrusted-web-data boundary + verbatim excerpt + URL contract |
+
+---
+
+## v1 Baseline (Original Case Study Prompts)
+
+This appendix preserves the original agent skill prompts used in the multi-agent research pipeline, sanitized of any internal paths, environment-specific configuration, or sensitive data. These prompts can be adapted for any AI agent platform that supports sub-agent spawning.
 
 ---
 
