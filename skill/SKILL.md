@@ -43,7 +43,7 @@ Map these 3 logical operations and 3 model tiers to your active harness (full co
 | **`FOLLOW_UP(handle, msg)`** | `send_message(Recipient=handle, Message=msg)` | `SendMessage(to=handle, message=msg)` | `task(task_id=handle, prompt=msg)` | `delegate_task(action="steer", subagent_id=handle, message=msg)` *(while running)* | `send_message` / `dsh_followup` |
 | **`SPAWN_FRESH(prompt, tier)`** | New `invoke_subagent` call | New `Agent` call | New `task` call (no `task_id`) | New `delegate_task` call | New `dsh_spawn` call |
 
-*(On platforms without stateful follow-up—such as legacy OpenClaw `sessions_spawn`—fall back to spawning a targeted follow-up subagent pointing at the prior output file.)*
+*(On platforms without stateful follow-up—such as legacy OpenClaw `sessions_spawn`—fall back to spawning a targeted follow-up subagent pointing at the prior output file. For **cross-harness VPS collaboration** across multiple agent tools + remote control from Gemini Web / `opencode serve` / `dsh`, see Section 7 (`agent-bus` Adapter) in `references/platform-adapters.md`.)*
 
 ---
 

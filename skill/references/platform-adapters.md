@@ -170,3 +170,43 @@ For environments using `sessions_spawn` without stateful follow-up messaging:
 
 - **`SPAWN` / `SPAWN_FRESH`**: `sessions_spawn` with per-session model config if supported.
 - **`FOLLOW_UP` fallback**: Spawn a narrow follow-up subagent whose prompt points directly to `research/[topic]/angles/[angle].md` and asks it to patch only the specified claim rows.
+
+---
+
+## 7. `agent-bus` Cross-Harness Adapter (Multi-Tool VPS Collaboration)
+
+Use `agent-bus` (MCP coordination hub + worker daemons) when you want **multiple different agent harnesses** (`agy`, `claude`, `opencode`, `dsh`, `hermes`, `openclaw`) to collaborate across subscriptions—for **weekly quota load-balancing**, **tool/modality specialization**, **true cross-model blind verification**, or **remote control from Gemini Web / mobile** without opening a terminal.
+
+### Hybrid Rule: Native vs. `agent-bus`
+- **Use `agent-bus` for coarse, high-value delegations:**
+  - Remote kickoff, status checks, and final report reading from a Remote Control (`Gemini Web`, `opencode serve`, `dsh`).
+  - Cross-harness specialist angles (e.g., `tag:research-code` → Claude Code repo audit; `tag:research-web` → OpenCode/`dsh` fast worker; `tag:research-browser` → `agy` browser worker).
+  - **Step 3b Cross-Model Red-Teaming:** dispatch blinded load-bearing claims (`tag:research-redteam`) to a *different* model family than the one that extracted them.
+- **Keep fine-grained micro-tasks native:** run Step 3a mechanical URL-checking batches (5–10 claims) inside the local Orchestrator's own fast subagents to avoid unnecessary bus round-trips.
+
+### Logical Operation Mapping
+
+| Operation | `agent-bus` MCP Tool Mapping |
+|---|---|
+| **`SPAWN(angle, prompt, tier)` → `handle`** | `bus_task_create({ title, description, parent_task: research_id, tags: ["research-<modality>"], autonomy: "auto" })` → returns `task.id` as handle |
+| **Wait / Check Status** | `bus_task_wait({ id: handle, timeout_seconds: 45 })` or `bus_task_get({ id: handle })` |
+| **`FOLLOW_UP(handle, msg)`** | `bus_task_followup({ id: handle, prompt: msg })` *(resumes the worker's saved `external_session_id`)* or `bus_send({ to: [worker], task_id: handle, body: msg })` |
+| **`SPAWN_FRESH(prompt, tier)`** | New `bus_task_create` targeting `tags: ["research-redteam"]` with **no** `external_session_id` and stripped author names |
+| **Read Final Output from Cloud RC** | Read `task.result` (summary + output path) or call jailed `bus_artifact_get` on `research/[topic]/00-FINAL.md` |
+
+### Default Role & Tag Routing (Overridable by User in RC)
+
+| Worker Pool Tag | Default Harness | What It Owns |
+|---|---|---|
+| `research-orchestrator` | `agy` / `claude` / `opencode` (local VPS loop driver) | Runs v2 `SKILL.md` end-to-end so cloud RCs never time out |
+| `research-code` | Claude Code (headless `-p` + `--resume`) | Cloning repos, reading source code, running verification scripts |
+| `research-web` | OpenCode / DeepSeek Harness (`tier:fast`) | Parallel web discovery and Atomic Claim Table extraction |
+| `research-browser` | Antigravity (`agy`) | Interactive docs, browser verification, visual/artifact synthesis |
+| `research-redteam` | Different model family (`tier:mid`/`tier:top`) | Blind Step 3b adversarial falsification |
+| `notify` | Hermes / OpenClaw | Async completion pings (Telegram/Slack) when `00-FINAL.md` is ready |
+
+### Security & Isolation Guardrails for `agent-bus` Runs
+- **Pool separation:** Research workers MUST only claim `research-*` tags and run with read-only / research-dir-only permissions—never share unrestricted coding worker pools with untrusted web research.
+- **Explicit autonomy:** Pass `autonomy: "auto"` for safe read-only research angles, or `autonomy: "ask"` so any RC (`Gemini`, `opencode serve`, `dsh`) can approve escalated actions when `status == "blocked"`.
+- **Workspace reporting:** Each worker writes into its own assigned folder and reports `{ workdir, output_path, summary }` back to the orchestrator/RC rather than dumping raw logs over the bus.
+
