@@ -24,7 +24,10 @@ This paper presents a case study of a production multi-agent research pipeline u
 | `07-open-problems.md` | 8 unsolved problems in multi-agent safety |
 | `08-conclusion.md` | Summary and call to action |
 | `references.md` | Bibliography |
-| `appendix-skill-prompts.md` | Reproducible agent skill prompts (sanitized) |
+| `appendix-skill-prompts.md` | Reproducible agent skill prompts (v1 paper baseline + v2 evolution pointer) |
+| `skill/SKILL.md` | **v2 Production Skill**: Tiered-model routing, claim ledger, stateful steering, blind URL verification |
+| `skill/references/prompt-templates.md` | Copy-ready v2 prompts (worker, follow-up/steer, URL checker, red-teamer, ledger) |
+| `skill/references/platform-adapters.md` | Adapter configs for Antigravity, Claude Code, OpenCode, Hermes, DeepSeek Harness, OpenClaw |
 
 ## Key Contributions
 
@@ -43,7 +46,8 @@ https://github.com/rhony08/multi-agent-research-safety-paper
 
 ## Reproducibility
 
-The agent prompts and methodology are documented in `appendix-skill-prompts.md` with all platform-specific configuration removed. These prompts can be adapted for any AI agent platform supporting sub-agent spawning.
+- **v2 Ready-to-Use Skill (Recommended):** See [`skill/SKILL.md`](skill/SKILL.md) along with [`skill/references/prompt-templates.md`](skill/references/prompt-templates.md) and [`skill/references/platform-adapters.md`](skill/references/platform-adapters.md). It evolves the original pipeline for modern multi-agent harnesses with top-tier orchestrator + lower-tier worker routing, stateful subagent steering/follow-up, an atomic claim ledger, and blind URL-grounded verification.
+- **v1 Case Study Baseline:** The original sanitized prompts from the case study are preserved in [`appendix-skill-prompts.md`](appendix-skill-prompts.md).
 
 ## License
 
